@@ -4,23 +4,9 @@ import Link from 'next/link'
 interface HeroSectionProps {
   titulo: string
   subtitulo: string
-  imagemUrl: string
 }
 
-function safeImageUrl(url: string): string {
-  const trimmed = url.trim()
-
-  if (!trimmed) return ''
-
-  try {
-    const parsed = new URL(trimmed)
-    return parsed.protocol === 'https:' || parsed.protocol === 'http:'
-      ? parsed.toString()
-      : ''
-  } catch {
-    return trimmed.startsWith('/') ? trimmed : ''
-  }
-}
+const HERO_IMAGE_SRC = '/home-hero.webp'
 
 const seta = (
   <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
@@ -33,9 +19,7 @@ const seta = (
  * dissolvendo no fundo da página. O texto fica sempre sobre área escura e a
  * dupla continua inteira à vista, sem painel ou moldura por cima dela.
  */
-export default function HeroSection({ titulo, subtitulo, imagemUrl }: HeroSectionProps) {
-  const heroImageSrc = safeImageUrl(imagemUrl) || '/home-hero.webp'
-
+export default function HeroSection({ titulo, subtitulo }: HeroSectionProps) {
   return (
     <section className="relative -mt-20 overflow-hidden pt-20">
       <div
@@ -43,15 +27,15 @@ export default function HeroSection({ titulo, subtitulo, imagemUrl }: HeroSectio
         aria-hidden="true"
       >
         <Image
-          src={heroImageSrc}
+          src={HERO_IMAGE_SRC}
           alt=""
           fill
           priority
           sizes="(min-width: 1024px) 72vw, 100vw"
-          className="object-cover object-[66%_30%] sm:object-[60%_35%] lg:object-[45%_40%]"
+          className="object-cover object-[66%_30%] brightness-[1.26] contrast-[1.10] saturate-[1.10] sm:object-[60%_35%] lg:object-[45%_40%]"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-[var(--color-bg)] via-[rgba(13,17,23,0.55)] via-45% to-[rgba(13,17,23,0.2)] lg:bg-gradient-to-r lg:from-[var(--color-bg)] lg:via-[rgba(13,17,23,0.45)] lg:via-30% lg:to-[rgba(13,17,23,0.05)]" />
-        <div className="absolute inset-x-0 bottom-0 hidden h-28 bg-gradient-to-t from-[var(--color-bg)] to-transparent lg:block" />
+        <div className="absolute inset-0 bg-[linear-gradient(to_top,var(--color-bg)_0%,rgba(13,17,23,0.32)_30%,rgba(13,17,23,0.05)_60%,transparent_100%)] lg:bg-[linear-gradient(to_right,var(--color-bg)_0%,rgba(13,17,23,0.42)_20%,rgba(13,17,23,0.16)_44%,transparent_66%)] xl:bg-[linear-gradient(to_right,var(--color-bg)_0%,rgba(13,17,23,0.3)_16%,rgba(13,17,23,0.12)_38%,transparent_60%)]" />
+        <div className="absolute inset-x-0 bottom-0 hidden h-16 bg-gradient-to-t from-[rgba(24,33,43,0.85)] to-transparent lg:block" />
       </div>
 
       <div className="relative z-10 mx-auto flex max-w-7xl flex-col justify-end px-4 pb-10 pt-[13rem] sm:px-6 sm:pb-12 sm:pt-[18rem] lg:min-h-[29rem] lg:justify-center lg:px-8 lg:pb-14 lg:pt-12">

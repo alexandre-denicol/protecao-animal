@@ -1,14 +1,18 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { nomeDisplay } from '@/lib/animal-format'
-import { formatPhoneBR, isValidEmailAddress } from '@/lib/membership'
+import { formatContactDateBR, formatPhoneBR, isValidEmailAddress } from '@/lib/membership'
 import { createClient } from '@/lib/supabase/server'
 import { getUserProfile } from '@/lib/auth/roles'
 import { buildWhatsAppUrl } from '@/lib/whatsapp'
 import type { AdoptionInterest } from '@/types'
+import AdminAttentionCard from '@/components/admin/AdminAttentionCard'
 import AdminEmptyState from '@/components/admin/AdminEmptyState'
+import AdminFilteredEmptyState from '@/components/admin/AdminFilteredEmptyState'
+import AdminMessageBox from '@/components/admin/AdminMessageBox'
 import AdminSectionHeading from '@/components/admin/AdminSectionHeading'
-import AdminStatusBadge from '@/components/admin/StatusBadge'
+import ReadStatusBadge from '@/components/admin/ReadStatusBadge'
 import MarkInterestAsReadButton from './MarkInterestAsReadButton'
 import SendInterestReplyEmailButton from './SendInterestReplyEmailButton'
 
@@ -18,19 +22,17 @@ interface InteresseComAnimal extends AdoptionInterest {
   animals: { nome: string | null } | { nome: string | null }[] | null
 }
 
-function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString('pt-BR', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  })
+interface PageProps {
+  searchParams: Promise<{ status?: string }>
 }
 
-function StatusBadge({ lida }: { lida: boolean }) {
-  return <AdminStatusBadge tone={lida ? 'neutral' : 'warning'}>{lida ? 'Lida' : 'Não lida'}</AdminStatusBadge>
-}
+const FILTERS = [
+  { label: 'Todos', value: 'todos' },
+  { label: 'Não lidos', value: 'nao_lidos' },
+  { label: 'Lidos', value: 'lidos' },
+] as const
+
+type FilterValue = (typeof FILTERS)[number]['value']
 
 /** Distingue "o animal foi removido" (relação ausente) de "o animal ainda não tem nome" (relação existe, nome é null). */
 function animalNome(interesse: InteresseComAnimal): string {
@@ -59,37 +61,21 @@ function EmptyState() {
   )
 }
 
-function InterestMessage({ message }: { message: string | null }) {
-  if (!message) {
-    return (
-      <p className="mt-3 text-sm text-[var(--color-text-muted)]">
-        Sem mensagem adicional.
-      </p>
-    )
-  }
-
-  return (
-    <div className="mt-3 rounded-xl border border-white/10 bg-white/5 px-3 py-3">
-      <p className="text-xs font-bold uppercase tracking-[0.18em] text-[var(--color-text-muted)]">
-        Mensagem
-      </p>
-      <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-[var(--color-text-main)]">
-        {message}
-      </p>
-    </div>
-  )
-}
-
-export default async function InteressesPage() {
+export default async function InteressesPage({ searchParams }: PageProps) {
   const profile = await getUserProfile()
 
   if (!profile) redirect('/admin/login')
+
+  const { status: statusParam } = await searchParams
+  const status: FilterValue =
+    statusParam === 'nao_lidos' || statusParam === 'lidos' ? statusParam : 'todos'
 
   const supabase = await createClient()
 
   let query = supabase
     .from('adoption_interests')
     .select('id, nome, email, telefone, mensagem, lida, created_at, animal_id, animals(nome)')
+    .order('lida', { ascending: true })
     .order('created_at', { ascending: false })
 
   if (profile.role === 'editor') {
@@ -117,11 +103,21 @@ export default async function InteressesPage() {
   }
 
   const { data, error } = await query
-  const interesses: InteresseComAnimal[] = error
+  // Escopo (edição/role) já aplicado na query acima — o filtro de status abaixo
+  // apenas reduz o que o usuário já poderia ver, nunca amplia.
+  const todosOsInteresses: InteresseComAnimal[] = error
     ? []
     : ((data ?? []) as unknown as InteresseComAnimal[])
 
-  const totalNaoLidos = interesses.filter((interesse) => !interesse.lida).length
+  const interesses =
+    status === 'nao_lidos'
+      ? todosOsInteresses.filter((interesse) => !interesse.lida)
+      : status === 'lidos'
+        ? todosOsInteresses.filter((interesse) => interesse.lida)
+        : todosOsInteresses
+
+  const totalNaoLidos = todosOsInteresses.filter((interesse) => !interesse.lida).length
+  const totalLidos = todosOsInteresses.length - totalNaoLidos
   const canMarkAsRead = profile.role === 'admin' || profile.role === 'viewer'
 
   return (
@@ -135,14 +131,46 @@ export default async function InteressesPage() {
             : 'Acompanhe os pedidos enviados pelo site e priorize quem precisa de retorno.'
         }
         actions={
-          totalNaoLidos > 0 ? (
-            <span className="admin-chip">{totalNaoLidos} não lidos</span>
+          todosOsInteresses.length > 0 ? (
+            <div className="flex flex-wrap gap-2">
+              <span className="admin-chip">{totalNaoLidos} não lidos</span>
+              <span className="admin-chip">{totalLidos} lidos</span>
+            </div>
           ) : undefined
         }
       />
 
-      {interesses.length === 0 ? (
+      {todosOsInteresses.length > 0 && (
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Filtrar por status de leitura">
+          {FILTERS.map((filter) => {
+            const href = filter.value === 'todos' ? '/admin/interesses' : `/admin/interesses?status=${filter.value}`
+            const active = status === filter.value
+
+            return (
+              <Link
+                key={filter.value}
+                href={href}
+                aria-current={active ? 'page' : undefined}
+                className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                  active
+                    ? 'border-[rgba(244,184,96,0.22)] bg-[rgba(244,184,96,0.14)] text-[var(--color-primary)]'
+                    : 'border-white/10 bg-white/5 text-[var(--color-text-muted)] hover:bg-white/10 hover:text-[var(--color-text-main)]'
+                }`}
+              >
+                {filter.label}
+              </Link>
+            )
+          })}
+        </div>
+      )}
+
+      {todosOsInteresses.length === 0 ? (
         <EmptyState />
+      ) : interesses.length === 0 ? (
+        <AdminFilteredEmptyState
+          title="Nenhum interesse com esse status."
+          description="Selecione outro filtro para ver os demais contatos."
+        />
       ) : (
         <div className="grid gap-4">
           {interesses.map((interesse) => {
@@ -150,22 +178,14 @@ export default async function InteressesPage() {
             const hasEmail = isValidEmailAddress(interesse.email)
 
             return (
-              <article
-                key={interesse.id}
-                data-testid="admin-interest-row"
-                className={`admin-panel p-5 ${
-                  interesse.lida
-                    ? 'border-neutral-100'
-                    : 'border-amber-200 bg-[linear-gradient(180deg,rgba(244,184,96,0.08),rgba(17,24,39,0.96))]'
-                }`}
-              >
+              <AdminAttentionCard key={interesse.id} read={interesse.lida} testId="admin-interest-row">
                 <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <h2 className="text-lg font-semibold tracking-[-0.03em] text-[var(--color-text-main)]">
                         {interesse.nome}
                       </h2>
-                      <StatusBadge lida={interesse.lida} />
+                      <ReadStatusBadge lida={interesse.lida} readLabel="Lida" unreadLabel="Não lida" />
                     </div>
 
                     <p className="mt-1 text-sm font-medium text-[var(--color-primary)]">
@@ -180,11 +200,11 @@ export default async function InteressesPage() {
                       </span>
                       <span aria-hidden="true">•</span>
                       <time dateTime={interesse.created_at}>
-                        {formatDate(interesse.created_at)}
+                        {formatContactDateBR(interesse.created_at)}
                       </time>
                     </div>
 
-                    <InterestMessage message={interesse.mensagem} />
+                    <AdminMessageBox message={interesse.mensagem} />
                   </div>
 
                   <div className="flex shrink-0 flex-wrap gap-2 lg:max-w-xs lg:justify-end">
@@ -204,16 +224,20 @@ export default async function InteressesPage() {
                       disabled={!hasEmail}
                     />
 
-                    {!interesse.lida && canMarkAsRead ? (
+                    {interesse.lida ? (
+                      <span className="inline-flex items-center rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-xs font-semibold text-[var(--color-text-muted)]">
+                        Já lida
+                      </span>
+                    ) : canMarkAsRead ? (
                       <MarkInterestAsReadButton id={interesse.id} />
                     ) : (
                       <span className="inline-flex items-center rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-xs font-semibold text-[var(--color-text-muted)]">
-                        Já lida
+                        Aguardando triagem
                       </span>
                     )}
                   </div>
                 </div>
-              </article>
+              </AdminAttentionCard>
             )
           })}
         </div>

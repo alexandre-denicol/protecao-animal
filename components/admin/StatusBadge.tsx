@@ -4,7 +4,7 @@ const TONE_CLASS: Record<Tone, string> = {
   neutral:
     'border-white/10 bg-white/5 text-[var(--color-text-muted)]',
   primary:
-    'border-[rgba(244,184,96,0.22)] bg-[rgba(244,184,96,0.14)] text-[var(--color-primary)]',
+    'border-transparent bg-[var(--color-primary)] text-[#1f1406]',
   success:
     'border-[rgba(113,211,205,0.24)] bg-[rgba(31,111,107,0.16)] text-[#8de0d9]',
   warning:

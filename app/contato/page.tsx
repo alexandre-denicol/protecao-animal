@@ -57,13 +57,13 @@ export default async function ContatoPage() {
           </p>
 
           <div className="mt-8 grid gap-4 sm:grid-cols-2">
-            <div className="rounded-[var(--radius-card)] border border-white/10 bg-[rgba(17,24,39,0.78)] p-5 shadow-[var(--shadow-soft)]">
+            <div className="rounded-[var(--radius-card)] border border-white/10 bg-[rgba(32,43,54,0.85)] p-5 shadow-[var(--shadow-soft)]">
               <p className="text-sm font-semibold text-[var(--color-primary)]">Atendimento humano</p>
               <p className="mt-2 text-sm leading-7 text-[var(--color-text-muted)]">
                 Sua mensagem chega para a equipe e recebe o encaminhamento adequado.
               </p>
             </div>
-            <div className="rounded-[var(--radius-card)] border border-white/10 bg-[rgba(17,24,39,0.78)] p-5 shadow-[var(--shadow-soft)]">
+            <div className="rounded-[var(--radius-card)] border border-white/10 bg-[rgba(32,43,54,0.85)] p-5 shadow-[var(--shadow-soft)]">
               <p className="text-sm font-semibold text-[#8de3dd]">Canais oficiais</p>
               <p className="mt-2 text-sm leading-7 text-[var(--color-text-muted)]">
                 Use este formulário para conversas mais estruturadas e acompanhadas.
@@ -71,7 +71,7 @@ export default async function ContatoPage() {
             </div>
           </div>
 
-          <div className="mt-8 rounded-[var(--radius-card)] border border-white/10 bg-[rgba(17,24,39,0.78)] p-5 shadow-[var(--shadow-soft)]">
+          <div className="mt-8 rounded-[var(--radius-card)] border border-white/10 bg-[rgba(32,43,54,0.85)] p-5 shadow-[var(--shadow-soft)]">
             <p className="text-xs font-semibold uppercase tracking-[0.24em] text-[var(--color-primary)]">
               Canais e apoio
             </p>

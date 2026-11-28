@@ -101,7 +101,7 @@ export default async function Footer() {
   const pixChave = settings.pix_chave.trim()
 
   return (
-    <footer className="border-t border-white/10 bg-[linear-gradient(180deg,rgba(17,24,39,0.96),rgba(13,17,23,1))]">
+    <footer className="border-t border-white/10 bg-[linear-gradient(180deg,rgba(41,54,66,0.96),rgba(24,33,43,1))]">
       <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-4">
           <div className="sm:col-span-2 lg:col-span-2">

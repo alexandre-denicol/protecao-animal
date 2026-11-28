@@ -39,7 +39,7 @@ export default async function SociosPage() {
           </p>
 
           <div className="mt-8 grid gap-4 sm:grid-cols-2">
-            <div className="rounded-[var(--radius-card)] border border-white/10 bg-[rgba(17,24,39,0.78)] p-5 shadow-[var(--shadow-soft)]">
+            <div className="rounded-[var(--radius-card)] border border-white/10 bg-[rgba(32,43,54,0.85)] p-5 shadow-[var(--shadow-soft)]">
               <p className="text-sm font-semibold text-[var(--color-text-muted)]">
                 Valor mínimo mensal
               </p>
@@ -51,7 +51,7 @@ export default async function SociosPage() {
               </p>
             </div>
 
-            <div className="rounded-[var(--radius-card)] border border-white/10 bg-[rgba(17,24,39,0.78)] p-5 shadow-[var(--shadow-soft)]">
+            <div className="rounded-[var(--radius-card)] border border-white/10 bg-[rgba(32,43,54,0.85)] p-5 shadow-[var(--shadow-soft)]">
               <p className="text-sm font-semibold text-[var(--color-text-muted)]">
                 Como funciona
               </p>

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useTransition } from 'react'
+import { useRef, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import type { Member } from '@/types'
 import { registerMemberPaymentDetailedAction } from '../../membros/actions'
@@ -10,37 +10,18 @@ interface ToastState {
   message: string
 }
 
+const PAYMENT_METHODS = [
+  { value: 'pix', label: 'PIX' },
+  { value: 'dinheiro', label: 'Dinheiro' },
+  { value: 'transferencia', label: 'Transferência' },
+  { value: 'outro', label: 'Outro' },
+] as const
+
 function todayIso(): string {
   const now = new Date()
   const year = now.getFullYear()
   const month = String(now.getMonth() + 1).padStart(2, '0')
   const day = String(now.getDate()).padStart(2, '0')
-
-  return `${year}-${month}-${day}`
-}
-
-function isoToBrazilianDate(value: string): string {
-  const match = value.match(/^(\d{4})-(\d{2})-(\d{2})$/)
-
-  if (!match) return ''
-
-  const [, year, month, day] = match
-  return `${day}/${month}/${year}`
-}
-
-function brazilianDateToIso(value: string): string | null {
-  const trimmed = value.trim()
-  const match = trimmed.match(/^(\d{2})\/(\d{2})\/(\d{4})$/)
-
-  if (!match) return null
-
-  const [, day, month, year] = match
-  const dayNumber = Number(day)
-  const monthNumber = Number(month)
-
-  if (monthNumber < 1 || monthNumber > 12 || dayNumber < 1 || dayNumber > 31) {
-    return null
-  }
 
   return `${year}-${month}-${day}`
 }
@@ -65,28 +46,25 @@ export default function PaymentRegisterForm({ members }: { members: Member[] }) 
   const router = useRouter()
   const [toast, setToast] = useState<ToastState | null>(null)
   const [isPending, startTransition] = useTransition()
-  const [paidAt, setPaidAt] = useState(() => isoToBrazilianDate(todayIso()))
+  // Guarda síncrona contra duplo-clique/duplo-submit — isPending só reflete
+  // o estado após um novo render, insuficiente sozinho para evitar dois
+  // pagamentos duplicados de cliques muito rápidos.
+  const submittingRef = useRef(false)
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
+
+    if (isPending || submittingRef.current) return
+    submittingRef.current = true
+
     const form = event.currentTarget
     const formData = new FormData(form)
-    const paidAtIso = brazilianDateToIso(paidAt)
 
     setToast(null)
 
-    if (!paidAtIso) {
-      setToast({
-        type: 'error',
-        message: 'Informe a data de pagamento no formato DD/MM/AAAA.',
-      })
-      return
-    }
-
-    formData.set('pago_em', paidAtIso)
-
     startTransition(async () => {
       const result = await registerMemberPaymentDetailedAction(formData)
+      submittingRef.current = false
 
       if (result.error) {
         setToast({ type: 'error', message: result.error })
@@ -166,15 +144,20 @@ export default function PaymentRegisterForm({ members }: { members: Member[] }) 
           <label htmlFor="metodo" className="admin-label">
             Método
           </label>
-          <input
+          <select
             id="metodo"
             name="metodo"
-            type="text"
             required
             disabled={isPending}
-            defaultValue="PIX"
-            className="admin-input disabled:opacity-60"
-          />
+            defaultValue="pix"
+            className="admin-select disabled:opacity-60"
+          >
+            {PAYMENT_METHODS.map((method) => (
+              <option key={method.value} value={method.value}>
+                {method.label}
+              </option>
+            ))}
+          </select>
         </div>
 
         <div>
@@ -184,12 +167,10 @@ export default function PaymentRegisterForm({ members }: { members: Member[] }) 
           <input
             id="pago_em"
             name="pago_em"
-            type="text"
+            type="date"
             required
             disabled={isPending}
-            value={paidAt}
-            onChange={(event) => setPaidAt(event.target.value)}
-            placeholder="DD/MM/AAAA"
+            defaultValue={todayIso()}
             className="admin-input disabled:opacity-60"
           />
         </div>

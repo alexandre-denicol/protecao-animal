@@ -61,7 +61,7 @@ export default function Header() {
   return (
     <header
       onBlur={fecharSeFocoSairDoHeader}
-      className="fixed left-0 right-0 top-0 z-50 border-b border-white/10 bg-[rgba(13,17,23,0.8)] shadow-[0_10px_30px_rgba(0,0,0,0.35)] backdrop-blur-xl"
+      className="fixed left-0 right-0 top-0 z-50 border-b border-white/10 bg-[rgba(41,54,66,0.86)] shadow-[0_10px_30px_rgba(0,0,0,0.35)] backdrop-blur-xl"
     >
       <div className="mx-auto flex min-h-[4.75rem] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
 

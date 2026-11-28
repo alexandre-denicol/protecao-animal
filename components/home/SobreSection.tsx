@@ -11,7 +11,7 @@ export default function SobreSection({ missao }: SobreSectionProps) {
     'A missão da associação será publicada em breve. Enquanto isso, conheça os animais disponíveis e acompanhe nosso trabalho pelos canais oficiais.'
 
   return (
-    <section aria-labelledby="missao-titulo" className="py-10 sm:py-12">
+    <section aria-labelledby="missao-titulo" className="bg-[var(--color-surface-2)] pb-10 pt-14 sm:pb-14 sm:pt-20">
       <div className="mx-auto grid max-w-7xl gap-5 px-4 sm:px-6 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1fr)] lg:items-start lg:gap-14 lg:px-8">
         <SectionHeading
           id="missao-titulo"

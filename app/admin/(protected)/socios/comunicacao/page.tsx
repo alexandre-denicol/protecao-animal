@@ -126,8 +126,8 @@ export default async function ComunicacaoSociosPage({ searchParams }: PageProps)
   return (
     <div className="admin-page">
       <AdminSectionHeading
-        eyebrow="Comunicação"
-        title="Gerenciar sócios"
+        eyebrow="Gerenciar sócios"
+        title="Comunicação com sócios"
         description="Centralize aqui os modelos de WhatsApp e email usados pela equipe, com campos mais claros para assunto, corpo, remetente lógico e reply-to."
       />
 

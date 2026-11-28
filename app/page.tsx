@@ -3,7 +3,6 @@ import { getPublicSiteSettings } from '@/lib/site-settings'
 import HeroSection from '@/components/home/HeroSection'
 import AnimaisDestaque from '@/components/home/AnimaisDestaque'
 import ComoCuidamos from '@/components/home/ComoCuidamos'
-import ContadoresSection from '@/components/home/ContadoresSection'
 import HistoriasAdocao from '@/components/home/HistoriasAdocao'
 import SobreSection from '@/components/home/SobreSection'
 import PixSection from '@/components/home/PixSection'
@@ -15,11 +14,6 @@ export const metadata: Metadata = {
     'Resgatamos animais de rua e encontramos lares amorosos para eles. Conheça nossos animais disponíveis para adoção.',
 }
 
-function parseCounter(value: string): number {
-  const parsed = parseInt(value, 10)
-  return Number.isFinite(parsed) && parsed >= 0 ? parsed : 0
-}
-
 export default async function HomePage() {
   const settings = await getPublicSiteSettings()
 
@@ -28,15 +22,9 @@ export default async function HomePage() {
       <HeroSection
         titulo={settings.hero_titulo}
         subtitulo={settings.hero_subtitulo}
-        imagemUrl={settings.hero_imagem_url}
       />
       <AnimaisDestaque />
       <ComoCuidamos />
-      <ContadoresSection
-        resgatados={parseCounter(settings.animais_resgatados)}
-        adotados={parseCounter(settings.animais_adotados)}
-        emEspera={parseCounter(settings.animais_em_espera)}
-      />
       <HistoriasAdocao />
       <SobreSection missao={settings.missao} />
       <PixSection

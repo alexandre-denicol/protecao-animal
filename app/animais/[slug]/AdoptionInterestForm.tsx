@@ -197,7 +197,7 @@ export default function AdoptionInterestForm({
           noValidate
           aria-labelledby="adoption-form-title"
           data-testid="adoption-interest-form"
-          className="rounded-2xl bg-white/[0.04] p-4 sm:p-5"
+          className="rounded-2xl bg-[var(--color-surface-1)] p-4 sm:p-5"
         >
           <input type="hidden" name="animal_id" value={animalId} />
 
@@ -361,7 +361,7 @@ export default function AdoptionInterestForm({
       {isStickyVisible && (
         <div
           data-testid="adoption-sticky-cta"
-          className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-[rgba(13,17,23,0.94)] px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-xl lg:hidden"
+          className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-[rgba(41,54,66,0.92)] px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-xl lg:hidden"
         >
           <div className="mx-auto flex max-w-7xl items-center gap-3">
             <div className="min-w-0 flex-1">

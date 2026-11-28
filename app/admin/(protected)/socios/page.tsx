@@ -129,8 +129,8 @@ export default async function SociosAdminPage({ searchParams }: PageProps) {
   return (
     <div className="admin-page">
       <AdminSectionHeading
-        eyebrow="Relacionamento"
-        title="Gerenciar sócios"
+        eyebrow="Gerenciar sócios"
+        title="Triagem de sócios"
         description="Faça a triagem dos interessados, registre contatos e transforme cadastros quentes em acompanhamento ativo com mais clareza."
         actions={
           <div className="flex flex-wrap gap-2">

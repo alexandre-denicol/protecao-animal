@@ -17,7 +17,7 @@ export default function CatalogResultsSkeleton() {
         {Array.from({ length: 6 }, (_, index) => (
           <li
             key={index}
-            className="overflow-hidden rounded-[var(--radius-card)] border border-white/10 bg-[rgba(17,24,39,0.84)]"
+            className="overflow-hidden rounded-[var(--radius-card)] border border-white/10 bg-[rgba(32,43,54,0.92)]"
           >
             <div className="aspect-[4/3] animate-pulse bg-white/5 motion-reduce:animate-none sm:aspect-[4/4.2]" />
             <div className="space-y-3 p-4 sm:p-5">
