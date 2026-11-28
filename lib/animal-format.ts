@@ -15,6 +15,15 @@ export function nomeOuEsteAnimal(nome: string | null): string {
   return nome?.trim() || 'este animal'
 }
 
+export const FOCO_PADRAO = 50
+
+/** Ponto de foco (0–100) → valor de CSS `object-position`. Ausente/ inválido = centro. */
+export function focoParaObjectPosition(x?: number | null, y?: number | null): string {
+  const limitar = (v?: number | null) =>
+    typeof v === 'number' && Number.isFinite(v) ? Math.min(100, Math.max(0, v)) : FOCO_PADRAO
+  return `${limitar(x)}% ${limitar(y)}%`
+}
+
 /** Alt text de foto: "Foto de X" com nome, "Foto do animal" sem. */
 export function fotoAlt(nome: string | null, index = 0): string {
   const alvo = nome?.trim() ? `de ${nome.trim()}` : 'do animal'

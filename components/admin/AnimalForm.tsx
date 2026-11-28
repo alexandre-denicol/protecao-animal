@@ -6,6 +6,8 @@ import Image from 'next/image'
 import type { AnimalFormInput, AnimalFormState, PhotoInput } from '@/app/admin/(protected)/animais/actions'
 import type { Animal, AnimalEspecie, AnimalPhoto, AnimalSexo, AnimalStatus } from '@/types'
 import ConfirmActionModal from '@/app/admin/(protected)/membros/ConfirmActionModal'
+import PhotoFramingEditor from '@/components/admin/PhotoFramingEditor'
+import { FOCO_PADRAO, focoParaObjectPosition } from '@/lib/animal-format'
 
 // ─── Tipos internos ────────────────────────────────────────────────────────────
 
@@ -17,6 +19,8 @@ interface PhotoItem {
   storageUrl: string
   storagePath: string
   isCover: boolean
+  focusX: number
+  focusY: number
   uploading: boolean
   uploadError: string | null
 }
@@ -154,12 +158,14 @@ function PhotoGrid({
   onAdd,
   onRemove,
   onSetCover,
+  onAdjust,
   error,
 }: {
   photos: PhotoItem[]
   onAdd: (files: FileList) => void
   onRemove: (localId: string) => void
   onSetCover: (localId: string) => void
+  onAdjust: (localId: string) => void
   error?: string
 }) {
   const inputRef = useRef<HTMLInputElement>(null)
@@ -175,8 +181,8 @@ function PhotoGrid({
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5">
         {photos.map((photo, index) => (
+          <div key={photo.localId} className="flex flex-col gap-1.5">
           <div
-            key={photo.localId}
             className={`relative aspect-square overflow-hidden rounded-xl border-2 transition-all ${
               photo.isCover
                 ? 'border-primary-400 shadow-md'
@@ -190,6 +196,7 @@ function PhotoGrid({
                 alt="Foto do animal"
                 fill
                 className="object-cover"
+                style={{ objectPosition: focoParaObjectPosition(photo.focusX, photo.focusY) }}
                 sizes="(max-width: 640px) 50vw, 20vw"
               />
             </div>
@@ -251,6 +258,16 @@ function PhotoGrid({
               </div>
             )}
           </div>
+          {!photo.uploading && (
+            <button
+              type="button"
+              onClick={() => onAdjust(photo.localId)}
+              className="rounded-lg border border-white/10 px-2 py-1.5 text-xs font-semibold text-[var(--color-text-muted)] transition-colors hover:border-primary-300 hover:text-[var(--color-primary)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]"
+            >
+              Ajustar enquadramento
+            </button>
+          )}
+          </div>
         ))}
 
         {/* Slot para adicionar */}
@@ -260,7 +277,7 @@ function PhotoGrid({
             onClick={() => inputRef.current?.click()}
             data-invalid-field={error ? 'photos' : undefined}
             aria-describedby={error ? 'photos-error' : undefined}
-            className="flex aspect-square flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] border-white/10 bg-white/5 text-[var(--color-text-muted)] transition-colors hover:border-primary-300 hover:bg-[rgba(244,184,96,0.12)] hover:text-[var(--color-primary)]"
+            className="flex aspect-square self-start flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] border-white/10 bg-white/5 text-[var(--color-text-muted)] transition-colors hover:border-primary-300 hover:bg-[rgba(244,184,96,0.12)] hover:text-[var(--color-primary)]"
           >
             <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
               <path d="M10 4V16M4 10H16" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
@@ -311,12 +328,16 @@ export default function AnimalForm({ mode, animal, action }: Props) {
         storageUrl: f.url,
         storagePath: f.storage_path,
         isCover: f.is_cover,
+        focusX: f.focus_x ?? FOCO_PADRAO,
+        focusY: f.focus_y ?? FOCO_PADRAO,
         uploading: false,
         uploadError: null,
       }))
   )
 
   const originalPhotoIds = fotos.map((f) => f.id)
+  const [framingId, setFramingId] = useState<string | null>(null)
+  const framingPhoto = photos.find((p) => p.localId === framingId) ?? null
 
   const [isPending, setIsPending] = useState(false)
   const [globalError, setGlobalError] = useState<string | null>(null)
@@ -381,6 +402,8 @@ export default function AnimalForm({ mode, animal, action }: Props) {
       storageUrl: '',
       storagePath: '',
       isCover: photos.length === 0 && toAdd.indexOf(file) === 0,
+      focusX: FOCO_PADRAO,
+      focusY: FOCO_PADRAO,
       uploading: false,
       uploadError: null,
     }))
@@ -417,6 +440,14 @@ export default function AnimalForm({ mode, animal, action }: Props) {
     setPhotos((prev) =>
       prev.map((p) => ({ ...p, isCover: p.localId === localId }))
     )
+  }
+
+  function handleApplyFraming(x: number, y: number) {
+    markDirty()
+    setPhotos((prev) =>
+      prev.map((p) => (p.localId === framingId ? { ...p, focusX: x, focusY: y } : p))
+    )
+    setFramingId(null)
   }
 
   // ─── Upload ──────────────────────────────────────────────────────────────────
@@ -508,6 +539,8 @@ export default function AnimalForm({ mode, animal, action }: Props) {
         storagePath: p.storagePath,
         isCover: p.isCover,
         ordem: i,
+        focusX: p.focusX,
+        focusY: p.focusY,
       }))
 
       const especieValue = fd.get('especie') as AnimalEspecie
@@ -573,6 +606,17 @@ export default function AnimalForm({ mode, animal, action }: Props) {
           isLoading={false}
           onCancel={() => setShowCancelConfirm(false)}
           onConfirm={() => router.push('/admin/animais')}
+        />
+      )}
+
+      {framingPhoto && (
+        <PhotoFramingEditor
+          src={framingPhoto.previewUrl}
+          alt="Foto do animal"
+          initialX={framingPhoto.focusX}
+          initialY={framingPhoto.focusY}
+          onApply={handleApplyFraming}
+          onCancel={() => setFramingId(null)}
         />
       )}
 
@@ -708,6 +752,7 @@ export default function AnimalForm({ mode, animal, action }: Props) {
           onAdd={handleAddFiles}
           onRemove={handleRemove}
           onSetCover={handleSetCover}
+          onAdjust={setFramingId}
           error={fieldErrors.photos}
         />
       </section>

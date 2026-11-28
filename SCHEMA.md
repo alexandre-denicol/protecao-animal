@@ -203,6 +203,12 @@ CREATE POLICY "animals_auth_delete" ON animals
 
 ## 3. Tabela: animal_photos
 
+> **Enquadramento (`focus_x`, `focus_y`):** adicionados por
+> `supabase/migrations/20261128120000_add_animal_photo_focus.sql` (**ainda NÃO
+> aplicada em produção**). Guardam o ponto de foco da foto em porcentagem
+> (0–100), aplicado no site via CSS `object-position`. 50/50 = centro (o
+> comportamento anterior). Não há arquivo extra no Storage.
+
 ```sql
 CREATE TABLE animal_photos (
   id           UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -211,6 +217,8 @@ CREATE TABLE animal_photos (
   url          TEXT NOT NULL,
   is_cover     BOOLEAN NOT NULL DEFAULT FALSE,
   ordem        INTEGER NOT NULL DEFAULT 0,
+  focus_x      SMALLINT NOT NULL DEFAULT 50 CHECK (focus_x BETWEEN 0 AND 100),
+  focus_y      SMALLINT NOT NULL DEFAULT 50 CHECK (focus_y BETWEEN 0 AND 100),
   created_at   TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
@@ -912,3 +920,4 @@ do projeto; a partir daqui, mudanças passam a ser versionadas como arquivos.
 |---|---|---|
 | `20260921230631_refine_animal_intake.sql` | **Colunas `especie_detalhe` e `idade_estimada` verificadas em produção; constraints e registro no histórico não verificados** | Torna `nome` opcional; adiciona `especie = 'outro'` + `especie_detalhe`; adiciona `sexo = 'nao_identificado'`; adiciona `idade_estimada`; torna `vacinado`/`castrado` tri-state (nullable, sem DEFAULT). Não altera/remove `saudavel`/`obs_saude`, `status`, RLS, policies, foreign keys ou dados existentes. |
 | `20260922145323_remove_obsolete_site_settings.sql` | **Efeito verificado em produção (as 4 linhas estão ausentes); registro no histórico não verificado** | Remove as linhas `hero_imagem_url`, `animais_resgatados`, `animais_adotados` e `animais_em_espera` de `site_settings` (a aplicação parou de ler/gravar essas chaves). Não altera o schema da tabela, não remove nenhuma outra chave, não toca em nenhuma outra tabela. |
+| `20261128120000_add_animal_photo_focus.sql` | **Criada, NÃO aplicada em produção** | Adiciona `focus_x` e `focus_y` (SMALLINT, default 50, CHECK 0–100) em `animal_photos` para o enquadramento manual das fotos. Aditiva e reexecutável; não altera RLS, índices, dados nem Storage. **Aplicar antes de publicar o código** que lê essas colunas. |

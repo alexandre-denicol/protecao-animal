@@ -45,6 +45,9 @@ export interface AnimalPhoto {
   url: string
   is_cover: boolean
   ordem: number
+  /** Ponto de foco do enquadramento (0–100), usado em `object-position`. */
+  focus_x: number
+  focus_y: number
   created_at: string
 }
 

@@ -2,11 +2,13 @@
 
 import { useState } from 'react'
 import Image from 'next/image'
-import { fotoAlt, fotosAriaLabel } from '@/lib/animal-format'
+import { focoParaObjectPosition, fotoAlt, fotosAriaLabel } from '@/lib/animal-format'
 
 export interface GalleryPhoto {
   id: string
   url: string
+  focus_x?: number
+  focus_y?: number
 }
 
 interface AnimalGalleryProps {
@@ -57,6 +59,7 @@ export default function AnimalGallery({ photos, animalNome, className }: AnimalG
           fill
           priority={selected === 0}
           className="object-cover"
+          style={{ objectPosition: focoParaObjectPosition(current.focus_x, current.focus_y) }}
           sizes="(max-width: 1024px) 100vw, 55vw"
         />
       </div>
@@ -82,6 +85,7 @@ export default function AnimalGallery({ photos, animalNome, className }: AnimalG
                     alt=""
                     fill
                     className="object-cover"
+                    style={{ objectPosition: focoParaObjectPosition(photo.focus_x, photo.focus_y) }}
                     sizes="80px"
                   />
                 </button>

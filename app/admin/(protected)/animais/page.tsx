@@ -5,7 +5,7 @@ import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { getUserProfile } from '@/lib/auth/roles'
 import type { Animal, AnimalPhoto, AnimalEspecie, AnimalStatus } from '@/types'
-import { especieLabel, idadeLabel, nomeDisplay, sexoLabel } from '@/lib/animal-format'
+import { especieLabel, focoParaObjectPosition, idadeLabel, nomeDisplay, sexoLabel } from '@/lib/animal-format'
 import AdminEmptyState from '@/components/admin/AdminEmptyState'
 import AdminFilteredEmptyState from '@/components/admin/AdminFilteredEmptyState'
 import AdminSectionHeading from '@/components/admin/AdminSectionHeading'
@@ -18,7 +18,7 @@ export const metadata: Metadata = { title: 'Animais — Amiga Miau Admin' }
 // ─── Tipos ────────────────────────────────────────────────────────────────────
 
 interface AnimalComFotos extends Omit<Animal, 'fotos'> {
-  fotos: Pick<AnimalPhoto, 'url' | 'is_cover'>[]
+  fotos: Pick<AnimalPhoto, 'url' | 'is_cover' | 'focus_x' | 'focus_y'>[]
 }
 
 interface PageProps {
@@ -221,6 +221,7 @@ function AnimalCard({
             alt={nomeDisplay(animal.nome)}
             fill
             className="object-cover"
+            style={{ objectPosition: focoParaObjectPosition(capa.focus_x, capa.focus_y) }}
             sizes="(max-width: 640px) 100vw, 112px"
           />
         ) : (
@@ -307,7 +308,7 @@ export default async function AnimaisPage({ searchParams }: PageProps) {
 
   let query = supabase
     .from('animals')
-    .select('*, fotos:animal_photos(url, is_cover)')
+    .select('*, fotos:animal_photos(url, is_cover, focus_x, focus_y)')
     .order('created_at', { ascending: false })
 
   // Editor vê apenas os próprios
