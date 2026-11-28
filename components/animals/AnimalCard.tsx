@@ -44,6 +44,7 @@ export default function AnimalCard({
               alt={fotoAlt(animal.nome)}
               fill
               className="object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+              style={{ objectPosition: animal.photoPosition }}
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-[rgba(13,17,23,0.95)] via-[rgba(13,17,23,0.18)] to-transparent" />

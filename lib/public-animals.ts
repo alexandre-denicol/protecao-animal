@@ -1,5 +1,6 @@
 import { cache } from 'react'
 import { createClient } from '@/lib/supabase/server'
+import { focoParaObjectPosition } from '@/lib/animal-format'
 import type { AnimalEspecie, AnimalSexo, AnimalStatus } from '@/types'
 
 const CARD_COLUMNS =
@@ -32,10 +33,13 @@ export type PublicAnimalPhoto = {
   url: string
   is_cover: boolean
   ordem: number
+  focus_x: number
+  focus_y: number
 }
 
 export type PublicAnimal = PublicAnimalRow & {
   photoUrl: string | null
+  photoPosition: string
 }
 
 export type PublicAnimalDetail = PublicAnimalRow & {
@@ -61,7 +65,7 @@ export async function withCoverPhotos(
 
   const { data: photos, error } = await supabase
     .from('animal_photos')
-    .select('id, animal_id, storage_path, url, is_cover, ordem')
+    .select('id, animal_id, storage_path, url, is_cover, ordem, focus_x, focus_y')
     .in('animal_id', animalIds)
     .order('is_cover', { ascending: false })
     .order('ordem', { ascending: true })
@@ -81,6 +85,10 @@ export async function withCoverPhotos(
   return animals.map((animal) => ({
     ...animal,
     photoUrl: photosByAnimal.get(animal.id)?.url ?? null,
+    photoPosition: focoParaObjectPosition(
+      photosByAnimal.get(animal.id)?.focus_x,
+      photosByAnimal.get(animal.id)?.focus_y,
+    ),
   }))
 }
 
@@ -151,7 +159,7 @@ export const getAnimalBySlug = cache(async (slug: string): Promise<PublicAnimalD
 
   const { data: photos } = await supabase
     .from('animal_photos')
-    .select('id, animal_id, storage_path, url, is_cover, ordem')
+    .select('id, animal_id, storage_path, url, is_cover, ordem, focus_x, focus_y')
     .eq('animal_id', animalRow.id)
     .order('is_cover', { ascending: false })
     .order('ordem', { ascending: true })

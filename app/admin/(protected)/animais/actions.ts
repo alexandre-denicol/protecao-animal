@@ -16,6 +16,9 @@ export interface PhotoInput {
   storagePath: string
   isCover: boolean
   ordem: number
+  /** Ponto de foco do enquadramento, inteiros de 0 a 100. */
+  focusX: number
+  focusY: number
 }
 
 export interface AnimalFormInput {
@@ -106,6 +109,10 @@ const ESPECIES_VALIDAS: AnimalEspecie[] = ['gato', 'cao', 'outro']
 const SEXOS_VALIDOS: AnimalSexo[] = ['macho', 'femea', 'nao_identificado']
 const STATUS_VALIDOS: AnimalStatus[] = ['disponivel', 'em_processo', 'adotado']
 
+function focoValido(valor: unknown): boolean {
+  return typeof valor === 'number' && Number.isInteger(valor) && valor >= 0 && valor <= 100
+}
+
 function validar(input: AnimalFormInput): Partial<Record<string, string>> {
   const erros: Partial<Record<string, string>> = {}
 
@@ -142,6 +149,8 @@ function validar(input: AnimalFormInput): Partial<Record<string, string>> {
     erros.photos = 'Adicione pelo menos uma foto.'
   } else if (!input.photos.some((p) => p.isCover)) {
     erros.photos = 'Marque uma foto como capa.'
+  } else if (!input.photos.every((p) => focoValido(p.focusX) && focoValido(p.focusY))) {
+    erros.photos = 'O enquadramento de uma das fotos é inválido. Ajuste-o novamente.'
   }
 
   return erros
@@ -210,6 +219,8 @@ export async function criarAnimalAction(
       url: p.storageUrl,
       is_cover: p.isCover,
       ordem: i,
+      focus_x: p.focusX,
+      focus_y: p.focusY,
     }))
 
     const { error: photosError } = await supabase
@@ -299,10 +310,10 @@ export async function atualizarAnimalAction(
     const p = input.photos[i]
 
     if (p.dbId) {
-      // Atualizar foto existente (cover e ordem podem mudar)
+      // Atualizar foto existente (capa, ordem e enquadramento podem mudar)
       await supabase
         .from('animal_photos')
-        .update({ is_cover: p.isCover, ordem: i })
+        .update({ is_cover: p.isCover, ordem: i, focus_x: p.focusX, focus_y: p.focusY })
         .eq('id', p.dbId)
     } else {
       // Inserir nova foto
@@ -312,6 +323,8 @@ export async function atualizarAnimalAction(
         url: p.storageUrl,
         is_cover: p.isCover,
         ordem: i,
+        focus_x: p.focusX,
+        focus_y: p.focusY,
       })
     }
   }

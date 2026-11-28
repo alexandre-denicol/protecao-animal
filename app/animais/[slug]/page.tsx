@@ -133,7 +133,7 @@ export default async function AnimalDetalhePage({ params }: PageProps) {
       {/* Mobile: foto, identidade e adoção, história. Desktop: história desce para a coluna da foto. */}
       <div className="mt-2 grid gap-x-12 gap-y-6 lg:gap-y-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr]">
         <AnimalGallery
-          photos={animal.photos.map(({ id, url }) => ({ id, url }))}
+          photos={animal.photos.map(({ id, url, focus_x, focus_y }) => ({ id, url, focus_x, focus_y }))}
           animalNome={animal.nome}
           className="lg:col-start-1 lg:row-start-1"
         />
