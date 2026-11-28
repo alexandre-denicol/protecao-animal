@@ -1,6 +1,6 @@
 'use client'
 
-import { memo, useState, useTransition } from 'react'
+import { memo, useRef, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import {
   buildMemberWhatsAppUrl,
@@ -82,6 +82,10 @@ function MemberCardComponent({
   const [pendingAction, setPendingAction] = useState<PendingAction | null>(null)
   const [confirmation, setConfirmation] = useState<ConfirmationState | null>(null)
   const [isPending, startTransition] = useTransition()
+  // Guarda síncrona contra duplo-clique: pendingAction/isPending só refletem
+  // o estado após um novo render, então dois cliques muito rápidos podem
+  // passar pelo `if (isBusy) return` antes do primeiro render acontecer.
+  const paymentSubmittingRef = useRef(false)
 
   const isBusy = isPending || pendingAction !== null
   const hasEmail = isValidEmailAddress(member.email)
@@ -158,7 +162,8 @@ function MemberCardComponent({
   }
 
   function handleRegisterPayment() {
-    if (isBusy) return
+    if (isBusy || paymentSubmittingRef.current) return
+    paymentSubmittingRef.current = true
 
     const formData = new FormData()
     formData.set('id', member.id)
@@ -170,21 +175,38 @@ function MemberCardComponent({
       const result = await registerMemberPaymentAction(formData)
       finishAction(result)
       setPendingAction(null)
+      paymentSubmittingRef.current = false
     })
   }
 
-  function handlePaymentSubmit(event: React.FormEvent<HTMLFormElement>) {
+  // Retorna true somente quando o salvamento foi confirmado — o chamador usa
+  // isso para decidir se pode limpar o estado de "alterações não salvas".
+  function handlePaymentSubmit(event: React.FormEvent<HTMLFormElement>): Promise<boolean> {
     event.preventDefault()
+
+    if (isBusy || paymentSubmittingRef.current) return Promise.resolve(false)
+    paymentSubmittingRef.current = true
 
     const formData = new FormData(event.currentTarget)
 
     setToast(null)
     setPendingAction('payment:update')
 
-    startTransition(async () => {
-      const result = await updateMemberPaymentAction(formData)
-      finishAction(result)
-      setPendingAction(null)
+    return new Promise<boolean>((resolve) => {
+      startTransition(async () => {
+        let saved = false
+        try {
+          const result = await updateMemberPaymentAction(formData)
+          finishAction(result)
+          saved = !result.error
+        } catch {
+          setToast({ type: 'error', message: 'Não foi possível atualizar' })
+        } finally {
+          setPendingAction(null)
+          paymentSubmittingRef.current = false
+          resolve(saved)
+        }
+      })
     })
   }
 
@@ -260,6 +282,7 @@ function MemberCardComponent({
         <MemberDetails
           member={member}
           contacts={contacts}
+          payments={payments}
           hasEmail={hasEmail}
           welcomeWhatsAppUrl={welcomeWhatsAppUrl}
           chargeWhatsAppUrl={chargeWhatsAppUrl}

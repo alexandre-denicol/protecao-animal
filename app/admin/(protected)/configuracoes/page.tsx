@@ -84,9 +84,9 @@ export default async function ConfiguracoesPage({ searchParams }: PageProps) {
       )}
 
       <form action={salvarConfiguracoesAction} className="space-y-8">
-        {/* Seção Hero */}
+        {/* Seção Página inicial */}
         <AdminPanel>
-          <SectionTitle>Página inicial — Hero</SectionTitle>
+          <SectionTitle>Página inicial</SectionTitle>
           <div className="space-y-5">
             <div>
               <label htmlFor="hero_titulo" className={labelClass()}>
@@ -120,23 +120,6 @@ export default async function ConfiguracoesPage({ searchParams }: PageProps) {
               />
             </div>
             <div>
-              <label htmlFor="hero_imagem_url" className={labelClass()}>
-                URL da imagem de fundo
-              </label>
-              <input
-                id="hero_imagem_url"
-                name="hero_imagem_url"
-                type="url"
-                maxLength={500}
-                defaultValue={settings.hero_imagem_url}
-                placeholder="https://..."
-                className={inputClass()}
-              />
-              <p className={helpTextClass()}>
-                Use uma imagem horizontal, com boa resolução. Se ficar vazio, a Home usa um fundo visual neutro.
-              </p>
-            </div>
-            <div>
               <label htmlFor="missao" className={labelClass()}>
                 Missão da ONG
               </label>
@@ -152,55 +135,6 @@ export default async function ConfiguracoesPage({ searchParams }: PageProps) {
               <p className={helpTextClass()}>
                 Texto usado na seção institucional resumida da Home.
               </p>
-            </div>
-          </div>
-        </AdminPanel>
-
-        {/* Contadores */}
-        <AdminPanel>
-          <SectionTitle>Contadores</SectionTitle>
-          <div className="grid gap-5 sm:grid-cols-3">
-            <div>
-              <label htmlFor="animais_resgatados" className={labelClass()}>
-                Animais resgatados
-              </label>
-              <input
-                id="animais_resgatados"
-                name="animais_resgatados"
-                type="number"
-                min={0}
-                defaultValue={settings.animais_resgatados}
-                placeholder="Ex: 847"
-                className={inputClass()}
-              />
-            </div>
-            <div>
-              <label htmlFor="animais_adotados" className={labelClass()}>
-                Animais adotados
-              </label>
-              <input
-                id="animais_adotados"
-                name="animais_adotados"
-                type="number"
-                min={0}
-                defaultValue={settings.animais_adotados}
-                placeholder="Ex: 623"
-                className={inputClass()}
-              />
-            </div>
-            <div>
-              <label htmlFor="animais_em_espera" className={labelClass()}>
-                Em espera de lar
-              </label>
-              <input
-                id="animais_em_espera"
-                name="animais_em_espera"
-                type="number"
-                min={0}
-                defaultValue={settings.animais_em_espera}
-                placeholder="Ex: 24"
-                className={inputClass()}
-              />
             </div>
           </div>
         </AdminPanel>

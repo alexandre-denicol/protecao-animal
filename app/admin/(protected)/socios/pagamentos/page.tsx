@@ -81,8 +81,8 @@ export default async function PagamentosSociosPage() {
   return (
     <div className="admin-page">
       <AdminSectionHeading
-        eyebrow="Financeiro"
-        title="Gerenciar sócios"
+        eyebrow="Gerenciar sócios"
+        title="Pagamentos de sócios"
         description="Lance pagamentos com rapidez e acompanhe o histórico recente com leitura mais clara de valores, competência e data efetiva."
         actions={
           <div className="flex flex-wrap gap-2">

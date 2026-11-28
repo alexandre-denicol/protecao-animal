@@ -91,10 +91,13 @@ CREATE TRIGGER on_auth_user_created
 
 ## 2. Tabela: animals
 
-> **Atualizado por `supabase/migrations/20260921230631_refine_animal_intake.sql`
-> (ainda NÃO aplicada em produção neste momento).** O bloco abaixo descreve o
-> schema ALVO, após essa migração ser aplicada. Ver seção "Migrações" ao final
-> deste documento para o histórico.
+> **Atualizado por `supabase/migrations/20260921230631_refine_animal_intake.sql`.**
+> O bloco abaixo descreve o schema ALVO dessa migração. Na auditoria de
+> pré-lançamento (leitura anônima, somente leitura), as colunas
+> `especie_detalhe` e `idade_estimada` foram encontradas na tabela `animals`
+> de produção. Constraints (CHECKs de `especie`/`sexo`, `nome` opcional,
+> `vacinado`/`castrado` nullable) e o registro no histórico de migrações do
+> Supabase **não foram verificados**. Ver seção "Migrações".
 
 ```sql
 CREATE TABLE animals (
@@ -739,6 +742,16 @@ CREATE INDEX IF NOT EXISTS idx_member_contact_history_created_at ON member_conta
 
 ## 11. Tabela: site_settings
 
+> **`hero_imagem_url`, `animais_resgatados`, `animais_adotados` e
+> `animais_em_espera` não são mais lidas/gravadas pela aplicação** (o hero da
+> Home usa sempre o asset fixo `/home-hero.webp`, e os contadores manuais
+> foram removidos). O bloco de seed abaixo já reflete essa remoção. Na
+> auditoria de pré-lançamento (leitura anônima), as quatro linhas **não
+> existem** em `site_settings` de produção (apenas as 24 chaves atuais). O
+> registro de
+> `supabase/migrations/20260922145323_remove_obsolete_site_settings.sql` no
+> histórico de migrações **não foi verificado** — ver seção "Migrações".
+
 Configurações editáveis do site pelo admin.
 
 ```sql
@@ -776,14 +789,10 @@ INSERT INTO site_settings (id, value) VALUES
   ('hero_titulo',          'Encontre seu companheiro para a vida'),
   ('hero_subtitulo',       'Resgatamos, cuidamos e encontramos lares amorosos para animais de rua. Venha adotar um amigo!'),
   ('missao',               'Nossa missão é proteger e encontrar lares amorosos para animais de rua.'),
-  ('animais_resgatados',   '0'),
-  ('animais_adotados',     '0'),
-  ('animais_em_espera',    '0'),
   ('pix_chave',            '49728609000170'),
   ('instagram_url',        ''),
   ('facebook_url',         ''),
   ('whatsapp_numero',      '555499886688'),
-  ('hero_imagem_url',      ''),
   ('socios_titulo',        'Quero ser sócio'),
   ('socios_texto',         'Ao se tornar sócio, você ajuda a manter cuidados contínuos para os animais acolhidos pela associação.'),
   ('socios_valor_minimo',  ''),
@@ -901,4 +910,5 @@ do projeto; a partir daqui, mudanças passam a ser versionadas como arquivos.
 
 | Arquivo | Status | Resumo |
 |---|---|---|
-| `20260921230631_refine_animal_intake.sql` | **Criada, NÃO aplicada em produção** | Torna `nome` opcional; adiciona `especie = 'outro'` + `especie_detalhe`; adiciona `sexo = 'nao_identificado'`; adiciona `idade_estimada`; torna `vacinado`/`castrado` tri-state (nullable, sem DEFAULT). Não altera/remove `saudavel`/`obs_saude`, `status`, RLS, policies, foreign keys ou dados existentes. |
+| `20260921230631_refine_animal_intake.sql` | **Colunas `especie_detalhe` e `idade_estimada` verificadas em produção; constraints e registro no histórico não verificados** | Torna `nome` opcional; adiciona `especie = 'outro'` + `especie_detalhe`; adiciona `sexo = 'nao_identificado'`; adiciona `idade_estimada`; torna `vacinado`/`castrado` tri-state (nullable, sem DEFAULT). Não altera/remove `saudavel`/`obs_saude`, `status`, RLS, policies, foreign keys ou dados existentes. |
+| `20260922145323_remove_obsolete_site_settings.sql` | **Efeito verificado em produção (as 4 linhas estão ausentes); registro no histórico não verificado** | Remove as linhas `hero_imagem_url`, `animais_resgatados`, `animais_adotados` e `animais_em_espera` de `site_settings` (a aplicação parou de ler/gravar essas chaves). Não altera o schema da tabela, não remove nenhuma outra chave, não toca em nenhuma outra tabela. |

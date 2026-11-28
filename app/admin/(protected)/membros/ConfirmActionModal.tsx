@@ -4,6 +4,7 @@ interface ConfirmActionModalProps {
   title: string
   description: string
   confirmLabel: string
+  cancelLabel?: string
   confirmClassName?: string
   isLoading: boolean
   onCancel: () => void
@@ -23,6 +24,7 @@ export default function ConfirmActionModal({
   title,
   description,
   confirmLabel,
+  cancelLabel = 'Voltar',
   confirmClassName = 'bg-neutral-800 text-white hover:bg-neutral-700',
   isLoading,
   onCancel,
@@ -60,7 +62,7 @@ export default function ConfirmActionModal({
             onClick={onCancel}
             className="admin-button-muted"
           >
-            Voltar
+            {cancelLabel}
           </button>
           <button
             type="button"

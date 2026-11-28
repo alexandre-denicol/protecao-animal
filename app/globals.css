@@ -21,6 +21,18 @@
   --shadow-soft: 0 18px 45px rgba(0, 0, 0, 0.6);
 }
 
+/*
+ * Paleta pública ligeiramente mais clara que a base acima (usada pelo admin).
+ * Escopada ao wrapper .public-shell (site público) para não afetar o painel
+ * administrativo, que continua usando os tokens de :root inalterados.
+ */
+.public-shell {
+  --color-bg: #18212b;
+  --color-surface-1: #202b36;
+  --color-surface-2: #293642;
+  --color-text-muted: #b8c0ca;
+}
+
 @layer base {
   html {
     -webkit-font-smoothing: antialiased;

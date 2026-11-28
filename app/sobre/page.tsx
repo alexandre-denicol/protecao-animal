@@ -12,12 +12,12 @@ export default function SobrePage() {
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-16 lg:px-8">
         <BrandLogo className="mb-8" />
 
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(320px,0.75fr)]">
-          <div className="rounded-[var(--radius-card)] border border-white/10 bg-[rgba(17,24,39,0.8)] p-6 shadow-[var(--shadow-soft)] sm:p-8">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(320px,0.75fr)]">
+          <div className="rounded-[var(--radius-card)] border border-white/10 bg-[rgba(32,43,54,0.87)] p-6 shadow-[var(--shadow-soft)] sm:p-8">
             <p className="text-xs font-semibold uppercase tracking-[0.28em] text-[var(--color-primary)]">
               Sobre a associação
             </p>
-            <h1 className="mt-3 max-w-[15ch] text-4xl font-extrabold tracking-tight text-[var(--color-text-main)] sm:text-5xl">
+            <h1 className="mt-3 max-w-[15ch] text-2xl font-extrabold tracking-tight [overflow-wrap:anywhere] text-[var(--color-text-main)] min-[360px]:text-3xl min-[420px]:text-4xl sm:text-5xl">
               Uma rede de cuidado construída com constância, afeto e responsabilidade
             </h1>
             <p className="mt-6 text-lg leading-8 text-[var(--color-text-muted)]">
@@ -63,7 +63,7 @@ export default function SobrePage() {
           ].map((item) => (
             <article
               key={item.title}
-              className="rounded-[var(--radius-card)] border border-white/10 bg-[rgba(17,24,39,0.76)] p-6 shadow-[var(--shadow-soft)]"
+              className="rounded-[var(--radius-card)] border border-white/10 bg-[rgba(32,43,54,0.83)] p-6 shadow-[var(--shadow-soft)]"
             >
               <h2 className="text-xl font-bold text-[var(--color-text-main)]">{item.title}</h2>
               <p className="mt-3 leading-7 text-[var(--color-text-muted)]">{item.text}</p>

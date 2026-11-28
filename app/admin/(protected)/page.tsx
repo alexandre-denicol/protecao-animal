@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
 import { getUserProfile } from '@/lib/auth/roles'
 import { redirect } from 'next/navigation'
@@ -199,9 +200,9 @@ export default async function AdminDashboardPage() {
               <AdminStatCard
                 label="Adotados"
                 value={stats.animals.adotados}
-                tone="danger"
+                tone="default"
                 icon={
-              <svg width="22" height="22" viewBox="0 0 20 20" fill="none" className="text-salmon-600" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 20 20" fill="none" className="text-[var(--color-text-muted)]" aria-hidden="true">
                 <path d="M10 16.5C10 16.5 3 12.5 3 7.5C3 5.01472 5.01472 3 7.5 3C8.87386 3 10.0994 3.60386 11 4.56586C11.9006 3.60386 13.1261 3 14.5 3C16.9853 3 19 5.01472 19 7.5C19 12.5 10 16.5 10 16.5Z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
                 }
@@ -221,7 +222,10 @@ export default async function AdminDashboardPage() {
             </div>
 
             <div className="grid gap-3">
-              <div className="admin-panel-muted flex items-center justify-between px-4 py-4">
+              <Link
+                href="/admin/interesses"
+                className="admin-panel-muted group flex items-center justify-between px-4 py-4 transition-colors hover:border-[rgba(244,184,96,0.22)] hover:bg-[rgba(244,184,96,0.06)] focus:outline-2 focus:outline-[var(--color-primary)] focus:outline-offset-2"
+              >
                 <div>
                   <p className="text-sm font-medium text-[var(--color-text-muted)]">
                     {isEditorOnly ? 'Interesses nos meus animais' : 'Interesses não lidos'}
@@ -230,28 +234,31 @@ export default async function AdminDashboardPage() {
                     {stats.adoptionInterests.naoLidos}
                   </p>
                 </div>
-                <div className="rounded-2xl border border-[rgba(244,184,96,0.2)] bg-[rgba(244,184,96,0.14)] p-3 text-[var(--color-primary)]">
+                <div className="rounded-2xl border border-[rgba(244,184,96,0.2)] bg-[rgba(244,184,96,0.14)] p-3 text-[var(--color-primary)] transition-colors group-hover:bg-[rgba(244,184,96,0.22)]">
                   <svg width="22" height="22" viewBox="0 0 20 20" fill="none" aria-hidden="true">
                     <path d="M3 5C3 3.89543 3.89543 3 5 3H15C16.1046 3 17 3.89543 17 5V12C17 13.1046 16.1046 14 15 14H11L7.5 17V14H5C3.89543 14 3 13.1046 3 12V5Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
                   </svg>
                 </div>
-              </div>
+              </Link>
 
               {!isEditorOnly ? (
-                <div className="admin-panel-muted flex items-center justify-between px-4 py-4">
+                <Link
+                  href="/admin/mensagens"
+                  className="admin-panel-muted group flex items-center justify-between px-4 py-4 transition-colors hover:border-[rgba(113,211,205,0.24)] hover:bg-[rgba(31,111,107,0.08)] focus:outline-2 focus:outline-[#8de0d9] focus:outline-offset-2"
+                >
                   <div>
                     <p className="text-sm font-medium text-[var(--color-text-muted)]">Mensagens não lidas</p>
                     <p className="mt-1 text-3xl font-semibold tracking-[-0.04em] text-[var(--color-text-main)]">
                       {stats.contactMessages.naoLidas}
                     </p>
                   </div>
-                  <div className="rounded-2xl border border-[rgba(113,211,205,0.22)] bg-[rgba(31,111,107,0.16)] p-3 text-[#8de0d9]">
+                  <div className="rounded-2xl border border-[rgba(113,211,205,0.22)] bg-[rgba(31,111,107,0.16)] p-3 text-[#8de0d9] transition-colors group-hover:bg-[rgba(31,111,107,0.24)]">
                     <svg width="22" height="22" viewBox="0 0 20 20" fill="none" aria-hidden="true">
                       <path d="M3 6L10 11L17 6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
                       <rect x="3" y="4" width="14" height="12" rx="1.5" stroke="currentColor" strokeWidth="1.5" />
                     </svg>
                   </div>
-                </div>
+                </Link>
               ) : null}
             </div>
           </div>

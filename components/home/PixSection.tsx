@@ -45,7 +45,7 @@ function DoacaoPix({ pixChave }: { pixChave: string }) {
       {hasPix ? (
         <div className="mt-5 max-w-sm">
           <p className="text-sm font-semibold text-[var(--color-primary)]">Chave PIX</p>
-          <p className="mt-1.5 break-all rounded-[var(--radius-button)] bg-white/5 px-4 py-3 font-mono text-lg font-bold text-[var(--color-text-main)]">
+          <p className="mt-1.5 break-all rounded-[var(--radius-button)] bg-[var(--color-surface-2)] px-4 py-3 font-mono text-lg font-bold text-[var(--color-text-main)]">
             {pixChave}
           </p>
           <div className="mt-3">
@@ -101,7 +101,7 @@ export default function PixSection({
     <section
       id="apoio"
       aria-labelledby="apoio-titulo"
-      className="scroll-mt-24 bg-white/[0.025] py-10 sm:py-14"
+      className="scroll-mt-24 py-10 sm:py-14"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeading

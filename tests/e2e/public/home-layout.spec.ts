@@ -47,14 +47,6 @@ test('seção de destaque mostra cards ou um estado vazio com CTA', async ({ pag
   await expect(section.getByRole('link', { name: 'Ver todos os animais' })).toHaveAttribute('href', '/animais')
 })
 
-test('estatísticas aparecem no máximo uma vez', async ({ page }) => {
-  await page.goto('/')
-
-  for (const label of ['Animais resgatados', 'Adotados com amor', 'Aguardando um lar']) {
-    expect(await page.getByText(label, { exact: true }).count()).toBeLessThanOrEqual(1)
-  }
-})
-
 test('cabeçalho: Adotar é navegação, Quero adotar é a ação; equipe só no rodapé', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/')

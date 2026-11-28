@@ -34,7 +34,7 @@ export default function AnimalCard({
       href={`/animais/${animal.slug}`}
       data-testid={testId}
       data-animal-slug={animal.slug}
-      className="group flex h-full flex-col overflow-hidden rounded-[var(--radius-card)] border border-white/10 bg-[rgba(17,24,39,0.84)] shadow-[var(--shadow-soft)] transition duration-300 ease-out hover:-translate-y-1 hover:border-[rgba(244,184,96,0.28)] focus-visible:outline-2 focus-visible:outline-[var(--color-primary)] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+      className="group flex h-full flex-col overflow-hidden rounded-[var(--radius-card)] border border-white/10 bg-[rgba(32,43,54,0.92)] shadow-[var(--shadow-soft)] transition duration-300 ease-out hover:-translate-y-1 hover:border-[rgba(244,184,96,0.28)] focus-visible:outline-2 focus-visible:outline-[var(--color-primary)] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
     >
       <div className="relative aspect-[4/3] overflow-hidden bg-[var(--color-surface-2)] sm:aspect-[4/4.2]">
         {animal.photoUrl ? (

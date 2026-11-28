@@ -103,7 +103,7 @@ export default function MembershipForm() {
       ref={formRef}
       onSubmit={handleSubmit}
       noValidate
-      className="rounded-[var(--radius-card)] border border-white/10 bg-[rgba(17,24,39,0.82)] p-5 shadow-[var(--shadow-soft)] backdrop-blur sm:p-8"
+      className="rounded-[var(--radius-card)] border border-white/10 bg-[rgba(32,43,54,0.88)] p-5 shadow-[var(--shadow-soft)] backdrop-blur sm:p-8"
     >
       {state.error && (
         <div

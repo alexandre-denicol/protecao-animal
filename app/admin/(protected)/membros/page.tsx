@@ -98,8 +98,8 @@ export default async function MembrosPage() {
   return (
     <div className="admin-page">
       <AdminSectionHeading
-        eyebrow="Relacionamento"
-        title="Gerenciar sócios"
+        eyebrow="Gerenciar sócios"
+        title="Sócios"
         description="Lista compacta para acompanhar cobrança, comunicação e status sem perder contexto, mesmo quando a base crescer."
         actions={
           <div className="flex flex-wrap gap-2">

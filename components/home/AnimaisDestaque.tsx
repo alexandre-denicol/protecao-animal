@@ -20,8 +20,8 @@ function LinkVerTodos({ className }: { className: string }) {
 
 function EstadoVazio() {
   return (
-    <div className="mt-6 flex flex-col items-center px-4 py-8 text-center">
-      <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[rgba(244,184,96,0.12)] text-[var(--color-primary)]">
+    <div className="mt-5 flex flex-col items-center px-4 text-center">
+      <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[rgba(244,184,96,0.12)] text-[var(--color-primary)]">
         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path d="M4 12C4 8.7 6.7 6 10 6H14C17.3 6 20 8.7 20 12C20 15.3 17.3 18 14 18H10C6.7 18 4 15.3 4 12Z" stroke="currentColor" strokeWidth="1.5" />
           <path d="M8 10.5H8.01M16 10.5H16.01M9 14C10.8 15.3 13.2 15.3 15 14" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
@@ -33,7 +33,7 @@ function EstadoVazio() {
       <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[var(--color-text-muted)]">
         A lista completa continua disponível para você conhecer quem está esperando por um lar.
       </p>
-      <LinkVerTodos className="mt-6 inline-flex items-center gap-2 rounded-[var(--radius-button)] bg-[var(--color-primary)] px-6 py-3 text-sm font-bold text-neutral-950 transition duration-200 hover:bg-[var(--color-primary-hover)]" />
+      <LinkVerTodos className="mt-5 inline-flex items-center gap-2 rounded-[var(--radius-button)] bg-[var(--color-primary)] px-6 py-3 text-sm font-bold text-neutral-950 transition duration-200 hover:bg-[var(--color-primary-hover)]" />
     </div>
   )
 }

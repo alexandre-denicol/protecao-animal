@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useState, useTransition } from 'react'
+import { useRef, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import {
   buildMemberWhatsAppUrl,
@@ -15,6 +15,7 @@ import {
 } from '@/lib/membership'
 import type { Member, MemberContactHistory, MembershipInterest } from '@/types'
 import StatusBadge from '@/components/admin/StatusBadge'
+import ConfirmActionModal from '@/app/admin/(protected)/membros/ConfirmActionModal'
 import {
   convertMembershipInterest,
   markMembershipAsRead,
@@ -163,6 +164,8 @@ export default function MembershipInterestCard({
   const router = useRouter()
   const [toast, setToast] = useState<ToastState | null>(null)
   const [pendingAction, setPendingAction] = useState<PendingAction | null>(null)
+  const [confirmConvertOpen, setConfirmConvertOpen] = useState(false)
+  const convertSubmittingRef = useRef(false)
   const [isPending, startTransition] = useTransition()
   const isBusy = isPending || pendingAction !== null
   const converted = Boolean(interest.member)
@@ -202,7 +205,8 @@ export default function MembershipInterestCard({
   }
 
   function handleConvert() {
-    if (isBusy) return
+    if (isBusy || convertSubmittingRef.current) return
+    convertSubmittingRef.current = true
 
     setToast(null)
     setPendingAction('convert')
@@ -211,6 +215,8 @@ export default function MembershipInterestCard({
       const result = await convertMembershipInterest(interest.id)
       finishAction(result)
       setPendingAction(null)
+      setConfirmConvertOpen(false)
+      convertSubmittingRef.current = false
     })
   }
 
@@ -241,15 +247,26 @@ export default function MembershipInterestCard({
   }
 
   return (
-    <article
-      className={`admin-panel p-5 transition-colors ${
-        interest.lida
-          ? converted
-            ? 'border-primary-100'
-            : 'border-neutral-100'
-          : 'border-amber-200 bg-[linear-gradient(180deg,rgba(244,184,96,0.08),rgba(17,24,39,0.96))]'
-      }`}
-    >
+    <>
+      {confirmConvertOpen && (
+        <ConfirmActionModal
+          title="Converter em sócio?"
+          description={`Um cadastro de sócio será criado a partir deste interesse, e ${interest.nome} passará a aparecer na lista de sócios ativos.`}
+          confirmLabel="Converter em sócio"
+          isLoading={pendingAction === 'convert'}
+          onCancel={() => setConfirmConvertOpen(false)}
+          onConfirm={handleConvert}
+        />
+      )}
+      <article
+        className={`admin-panel p-5 transition-colors ${
+          interest.lida
+            ? converted
+              ? 'border-primary-100'
+              : 'border-neutral-100'
+            : 'border-amber-200 bg-[linear-gradient(180deg,rgba(244,184,96,0.08),rgba(17,24,39,0.96))]'
+        }`}
+      >
       <header className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
           <h2 className="text-xl font-semibold tracking-[-0.04em] text-[var(--color-text-main)] sm:text-2xl">
@@ -353,7 +370,7 @@ export default function MembershipInterestCard({
               disabled={isBusy}
               isLoading={pendingAction === 'convert'}
               loadingText="Salvando..."
-              onClick={handleConvert}
+              onClick={() => setConfirmConvertOpen(true)}
               className="bg-[var(--color-primary)] text-[#1f1406] hover:bg-[var(--color-primary-hover)]"
             >
               Converter em sócio
@@ -373,6 +390,7 @@ export default function MembershipInterestCard({
           )}
         </div>
       </footer>
-    </article>
+      </article>
+    </>
   )
 }

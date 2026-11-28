@@ -52,7 +52,7 @@ function StatePanel({
     <section
       data-testid={testId}
       role={role}
-      className="flex gap-3 rounded-2xl bg-white/[0.04] px-4 py-5 sm:gap-5 sm:px-6 sm:py-6"
+      className="flex gap-3 rounded-2xl bg-[var(--color-surface-1)] px-4 py-5 sm:gap-5 sm:px-6 sm:py-6"
     >
       {icon}
       <div className="min-w-0 max-w-2xl flex-1">{children}</div>

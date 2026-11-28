@@ -1,13 +1,18 @@
 'use client'
 
+import { useRef, useState } from 'react'
 import {
   contactChannelLabel,
   contactTypeLabel,
   formatContactDateBR,
+  formatCurrencyBR,
+  formatDateBR,
+  formatPaymentMethod,
 } from '@/lib/membership'
 import type {
   Member,
   MemberContactHistory,
+  MemberPayment,
   MemberContactType,
   MemberStatus,
 } from '@/types'
@@ -28,6 +33,7 @@ function ActionButton({
   loadingText,
   className,
   onClick,
+  describedBy,
 }: {
   children: React.ReactNode
   disabled: boolean
@@ -35,12 +41,14 @@ function ActionButton({
   loadingText: string
   className: string
   onClick: () => void
+  describedBy?: string
 }) {
   return (
     <button
       type="button"
       disabled={disabled}
       onClick={onClick}
+      aria-describedby={describedBy}
       className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-sm font-bold transition-colors focus:outline-2 focus:outline-primary-300 focus:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-60 ${className}`}
     >
       {isLoading && <LoadingDot />}
@@ -52,6 +60,7 @@ function ActionButton({
 export default function MemberDetails({
   member,
   contacts,
+  payments,
   hasEmail,
   welcomeWhatsAppUrl,
   chargeWhatsAppUrl,
@@ -66,6 +75,7 @@ export default function MemberDetails({
 }: {
   member: Member
   contacts: MemberContactHistory[]
+  payments: MemberPayment[]
   hasEmail: boolean
   welcomeWhatsAppUrl: string | null
   chargeWhatsAppUrl: string | null
@@ -78,9 +88,32 @@ export default function MemberDetails({
   ) => void
   onRegisterPayment: () => void
   onStatusChange: (status: Extract<MemberStatus, 'ativo' | 'inadimplente' | 'cancelado'>) => void
-  onPaymentSubmit: (event: React.FormEvent<HTMLFormElement>) => void
+  onPaymentSubmit: (event: React.FormEvent<HTMLFormElement>) => Promise<boolean>
 }) {
   const recentContacts = contacts.slice(0, 3)
+  const recentPayments = payments.slice(0, 5)
+
+  // Rastreamento local e simples de edições não salvas no formulário
+  // "Atualizar dados": só existe para impedir a confusão identificada na
+  // auditoria (editar um campo e clicar em "Registrar pagamento" não salva
+  // esse campo — os dois botões acionam operações de backend independentes).
+  const [isDirty, setIsDirty] = useState(false)
+  // Versão das edições: uma resposta de sucesso só limpa o estado sujo se o
+  // usuário não tiver editado nada depois do envio.
+  const editVersionRef = useRef(0)
+  const markDirty = () => {
+    editVersionRef.current += 1
+    setIsDirty(true)
+  }
+
+  async function handleFormSubmit(event: React.FormEvent<HTMLFormElement>) {
+    const versionAtSubmit = editVersionRef.current
+    const saved = await onPaymentSubmit(event)
+
+    if (saved && editVersionRef.current === versionAtSubmit) {
+      setIsDirty(false)
+    }
+  }
 
   return (
     <div className="border-t border-white/10 bg-[rgba(255,255,255,0.03)] px-4 py-4">
@@ -239,24 +272,56 @@ export default function MemberDetails({
           </div>
 
           <div className="admin-panel-muted p-4">
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-[var(--color-text-muted)]">
-                Financeiro
-              </p>
+            <p className="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-[var(--color-text-muted)]">
+              Financeiro
+            </p>
+
+            {/* Ação 1 de 2: registra um pagamento no histórico, usando os
+                dados já salvos do sócio — nunca os campos do formulário
+                abaixo, mesmo que tenham sido editados nesta tela. */}
+            <div className="flex flex-col gap-2 rounded-xl border border-[rgba(244,184,96,0.2)] bg-[rgba(244,184,96,0.08)] p-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="min-w-0">
+                <p className="text-sm font-semibold text-[var(--color-text-main)]">
+                  Registrar pagamento
+                </p>
+                <p id={`registrar-pagamento-help-${member.id}`} className="admin-help mt-0.5">
+                  Cria um novo pagamento no histórico usando o valor mensal e a data já salvos — não envia as edições do formulário abaixo.
+                </p>
+                {isDirty && (
+                  <p
+                    id={`registrar-pagamento-dirty-${member.id}`}
+                    role="status"
+                    className="mt-1.5 text-xs font-semibold text-[var(--color-primary)]"
+                  >
+                    Há alterações não salvas abaixo. Salve com &quot;Atualizar dados&quot; antes, se quiser que o pagamento reflita os novos valores.
+                  </p>
+                )}
+              </div>
               <ActionButton
-                disabled={isBusy}
+                disabled={isBusy || isDirty}
                 isLoading={pendingAction === 'payment:register'}
-                loadingText="Salvando..."
+                loadingText="Registrando..."
                 onClick={onRegisterPayment}
-                className="bg-[var(--color-primary)] text-[#1f1406] hover:bg-[var(--color-primary-hover)]"
+                describedBy={
+                  isDirty
+                    ? `registrar-pagamento-dirty-${member.id}`
+                    : `registrar-pagamento-help-${member.id}`
+                }
+                className="shrink-0 bg-[var(--color-primary)] text-[#1f1406] hover:bg-[var(--color-primary-hover)]"
               >
                 Registrar pagamento
               </ActionButton>
             </div>
 
+            {/* Ação 2 de 2: apenas atualiza os campos cadastrais abaixo —
+                não cria um registro de pagamento. */}
+            <p className="admin-help mt-4">
+              Os campos abaixo atualizam os dados cadastrais do sócio. Isso não registra um pagamento novo.
+            </p>
+
             <form
-              onSubmit={onPaymentSubmit}
-              className="grid gap-3 md:grid-cols-4"
+              onSubmit={handleFormSubmit}
+              className="mt-2 grid gap-3 md:grid-cols-4"
             >
               <input type="hidden" name="id" value={member.id} />
               <div>
@@ -277,6 +342,7 @@ export default function MemberDetails({
                       ? ''
                       : String(member.valor_mensal).replace('.', ',')
                   }
+                  onChange={markDirty}
                   placeholder="Ex: 30,00"
                   className="admin-input disabled:cursor-not-allowed disabled:opacity-50"
                 />
@@ -294,6 +360,7 @@ export default function MemberDetails({
                   type="date"
                   disabled={isBusy}
                   defaultValue={member.ultimo_pagamento_em ?? ''}
+                  onChange={markDirty}
                   className="admin-input disabled:cursor-not-allowed disabled:opacity-50"
                 />
               </div>
@@ -310,6 +377,7 @@ export default function MemberDetails({
                   type="date"
                   disabled={isBusy}
                   defaultValue={member.proximo_vencimento_em ?? ''}
+                  onChange={markDirty}
                   className="admin-input disabled:cursor-not-allowed disabled:opacity-50"
                 />
               </div>
@@ -317,13 +385,41 @@ export default function MemberDetails({
                 <button
                   type="submit"
                   disabled={isBusy}
-                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-[var(--color-primary)] px-3 py-2 text-sm font-bold text-[#1f1406] transition-colors hover:bg-[var(--color-primary-hover)] focus:outline-2 focus:outline-[var(--color-primary)] focus:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="admin-button-muted w-full disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {pendingAction === 'payment:update' && <LoadingDot />}
                   {pendingAction === 'payment:update' ? 'Atualizando...' : 'Atualizar dados'}
                 </button>
               </div>
             </form>
+          </div>
+
+          <div className="admin-panel-muted p-4">
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[var(--color-text-muted)]">
+              Últimos pagamentos
+            </p>
+            {recentPayments.length === 0 ? (
+              <p className="mt-2 text-sm text-[var(--color-text-muted)]">
+                Nenhum pagamento registrado ainda.
+              </p>
+            ) : (
+              <div className="mt-3 grid gap-2">
+                {recentPayments.map((payment) => (
+                  <div
+                    key={payment.id}
+                    className="flex flex-col gap-0.5 text-xs text-[var(--color-text-muted)] sm:flex-row sm:items-center sm:gap-2"
+                  >
+                    <span className="font-bold text-[var(--color-text-main)]">
+                      {formatCurrencyBR(payment.valor)}
+                    </span>
+                    <span className="hidden sm:inline" aria-hidden="true">•</span>
+                    <span>{formatPaymentMethod(payment.metodo)}</span>
+                    <span className="hidden sm:inline" aria-hidden="true">•</span>
+                    <time dateTime={payment.pago_em}>{formatDateBR(payment.pago_em)}</time>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </section>
       </div>

@@ -1,10 +1,11 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { useRouter } from 'next/navigation'
 import Image from 'next/image'
-import Link from 'next/link'
 import type { AnimalFormInput, AnimalFormState, PhotoInput } from '@/app/admin/(protected)/animais/actions'
 import type { Animal, AnimalEspecie, AnimalPhoto, AnimalSexo, AnimalStatus } from '@/types'
+import ConfirmActionModal from '@/app/admin/(protected)/membros/ConfirmActionModal'
 
 // ─── Tipos internos ────────────────────────────────────────────────────────────
 
@@ -46,9 +47,32 @@ function triStateParaBool(value: FormDataEntryValue | null): boolean | null {
 
 // ─── Helpers de UI ────────────────────────────────────────────────────────────
 
-function FieldError({ msg }: { msg?: string }) {
+function ErrorIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true" className="mt-px shrink-0">
+      <circle cx="8" cy="8" r="7" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M8 4.5V8.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      <circle cx="8" cy="11" r="0.75" fill="currentColor" />
+    </svg>
+  )
+}
+
+function FieldError({ name, msg }: { name: string; msg?: string }) {
   if (!msg) return null
-  return <p className="mt-1 text-xs text-[#fca5a5]">{msg}</p>
+  return (
+    <p id={`${name}-error`} className="mt-1 flex items-start gap-1.5 text-xs text-[#fca5a5]">
+      <ErrorIcon />
+      <span>{msg}</span>
+    </p>
+  )
+}
+
+// Atributos de acessibilidade de um campo com erro inline: o `aria-invalid`
+// também é o marcador usado para localizar o primeiro campo inválido no DOM.
+function fieldA11y(name: string, error?: string) {
+  return error
+    ? ({ 'aria-invalid': true, 'aria-describedby': `${name}-error` } as const)
+    : {}
 }
 
 function SectionTitle({ children }: { children: React.ReactNode }) {
@@ -143,13 +167,14 @@ function PhotoGrid({
   return (
     <div className="flex flex-col gap-3">
       {error && (
-        <p className="text-xs text-[#fca5a5]" role="alert">
-          {error}
+        <p id="photos-error" className="flex items-start gap-1.5 text-xs text-[#fca5a5]">
+          <ErrorIcon />
+          <span>{error}</span>
         </p>
       )}
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5">
-        {photos.map((photo) => (
+        {photos.map((photo, index) => (
           <div
             key={photo.localId}
             className={`relative aspect-square overflow-hidden rounded-xl border-2 transition-all ${
@@ -197,6 +222,8 @@ function PhotoGrid({
                   onClick={() => onSetCover(photo.localId)}
                   title={photo.isCover ? 'Capa selecionada' : 'Definir como capa'}
                   aria-label={photo.isCover ? 'Capa selecionada' : 'Definir como capa'}
+                  data-invalid-field={error && photos.length >= MAX_FOTOS && index === 0 ? 'photos' : undefined}
+                  aria-describedby={error ? 'photos-error' : undefined}
                   className={`flex items-center gap-0.5 rounded px-1 py-0.5 text-xs font-semibold transition-colors ${
                     photo.isCover
                       ? 'bg-primary-400 text-white'
@@ -231,7 +258,9 @@ function PhotoGrid({
           <button
             type="button"
             onClick={() => inputRef.current?.click()}
-            className="flex aspect-square flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-white/10 bg-white/5 text-[var(--color-text-muted)] transition-colors hover:border-primary-300 hover:bg-[rgba(244,184,96,0.12)] hover:text-[var(--color-primary)]"
+            data-invalid-field={error ? 'photos' : undefined}
+            aria-describedby={error ? 'photos-error' : undefined}
+            className="flex aspect-square flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] border-white/10 bg-white/5 text-[var(--color-text-muted)] transition-colors hover:border-primary-300 hover:bg-[rgba(244,184,96,0.12)] hover:text-[var(--color-primary)]"
           >
             <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
               <path d="M10 4V16M4 10H16" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
@@ -268,6 +297,7 @@ function PhotoGrid({
 export default function AnimalForm({ mode, animal, action }: Props) {
   const isEdit = mode === 'edit'
   const fotos = animal?.fotos ?? []
+  const router = useRouter()
 
   // Inicializa fotos existentes
   const [photos, setPhotos] = useState<PhotoItem[]>(() =>
@@ -291,9 +321,50 @@ export default function AnimalForm({ mode, animal, action }: Props) {
   const [isPending, setIsPending] = useState(false)
   const [globalError, setGlobalError] = useState<string | null>(null)
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<string, string>>>({})
+  const [validationAttempt, setValidationAttempt] = useState(0)
+  const formRef = useRef<HTMLFormElement>(null)
+
+  function showFieldErrors(errors: Partial<Record<string, string>>) {
+    setFieldErrors(errors)
+    setValidationAttempt((n) => n + 1)
+  }
+
+  // Após cada tentativa inválida, leva o foco ao primeiro controle inválido
+  // (ordem do DOM) já com os erros renderizados.
+  useEffect(() => {
+    if (validationAttempt === 0) return
+    const target = formRef.current?.querySelector<HTMLElement>(
+      '[aria-invalid="true"], [data-invalid-field]'
+    )
+    if (!target) return
+    target.focus({ preventScroll: true })
+    target.scrollIntoView({ block: 'center' })
+  }, [validationAttempt])
+
+  const hasFieldErrors = Object.values(fieldErrors).some(Boolean)
   const [especieSelecionada, setEspecieSelecionada] = useState<AnimalEspecie | ''>(
     animal?.especie ?? ''
   )
+
+  // ─── Alterações não salvas ──────────────────────────────────────────────────
+  // Rastreamento simples e deliberadamente "burro": qualquer alteração de campo
+  // ou de fotos marca o formulário como sujo. Não tenta detectar volta ao valor
+  // original — é a implementação mínima suficiente para proteger o Cancelar.
+
+  const [isDirty, setIsDirty] = useState(false)
+  const [showCancelConfirm, setShowCancelConfirm] = useState(false)
+
+  function markDirty() {
+    setIsDirty(true)
+  }
+
+  function handleCancelClick() {
+    if (isDirty) {
+      setShowCancelConfirm(true)
+      return
+    }
+    router.push('/admin/animais')
+  }
 
   // ─── Handlers de fotos ──────────────────────────────────────────────────────
 
@@ -314,6 +385,7 @@ export default function AnimalForm({ mode, animal, action }: Props) {
       uploadError: null,
     }))
 
+    markDirty()
     setPhotos((prev) => {
       // Se não há foto de capa e estamos adicionando a primeira
       const hasCover = prev.some((p) => p.isCover)
@@ -328,6 +400,7 @@ export default function AnimalForm({ mode, animal, action }: Props) {
   }
 
   function handleRemove(localId: string) {
+    markDirty()
     setPhotos((prev) => {
       const filtered = prev.filter((p) => p.localId !== localId)
       // Se removeu a capa, define a primeira como capa automaticamente
@@ -340,6 +413,7 @@ export default function AnimalForm({ mode, animal, action }: Props) {
   }
 
   function handleSetCover(localId: string) {
+    markDirty()
     setPhotos((prev) =>
       prev.map((p) => ({ ...p, isCover: p.localId === localId }))
     )
@@ -414,7 +488,7 @@ export default function AnimalForm({ mode, animal, action }: Props) {
 
       const failedUploads = updatedPhotos.filter((p) => p.uploadError)
       if (failedUploads.length > 0) {
-        setFieldErrors({ photos: `Corrija os erros de upload antes de salvar (${failedUploads.length} foto${failedUploads.length > 1 ? 's' : ''} com falha).` })
+        showFieldErrors({ photos: `Corrija os erros de upload antes de salvar (${failedUploads.length} foto${failedUploads.length > 1 ? 's' : ''} com falha).` })
         return
       }
 
@@ -465,10 +539,7 @@ export default function AnimalForm({ mode, animal, action }: Props) {
       if (result?.error) {
         setGlobalError(result.error)
       } else if (result?.fieldErrors) {
-        setFieldErrors(result.fieldErrors)
-        if (result.fieldErrors.photos) {
-          setFieldErrors((prev) => ({ ...prev, photos: result.fieldErrors!.photos }))
-        }
+        showFieldErrors(result.fieldErrors)
       }
     } catch (err: unknown) {
       if (isNextRedirectError(err)) {
@@ -484,7 +555,27 @@ export default function AnimalForm({ mode, animal, action }: Props) {
   // ─── Render ──────────────────────────────────────────────────────────────────
 
   return (
-    <form onSubmit={handleSubmit} noValidate data-testid="admin-animal-form" className="space-y-8">
+    <form
+      ref={formRef}
+      onSubmit={handleSubmit}
+      onChange={markDirty}
+      noValidate
+      data-testid="admin-animal-form"
+      className="space-y-8"
+    >
+      {showCancelConfirm && (
+        <ConfirmActionModal
+          title="Descartar alterações?"
+          description="Este cadastro tem alterações não salvas — campos preenchidos e/ou fotos selecionadas. Se você sair agora, elas serão perdidas."
+          confirmLabel="Descartar alterações"
+          cancelLabel="Continuar editando"
+          confirmClassName="bg-red-600 text-white hover:bg-red-700"
+          isLoading={false}
+          onCancel={() => setShowCancelConfirm(false)}
+          onConfirm={() => router.push('/admin/animais')}
+        />
+      )}
+
       {/* Erro global */}
       {globalError && (
         <div
@@ -492,6 +583,18 @@ export default function AnimalForm({ mode, animal, action }: Props) {
           className="rounded-xl border border-[rgba(252,165,165,0.22)] bg-[rgba(248,113,113,0.12)] px-4 py-3 text-sm text-[#fca5a5]"
         >
           {globalError}
+        </div>
+      )}
+
+      {/* Resumo de validação — complementa os erros inline */}
+      {hasFieldErrors && (
+        <div
+          role="alert"
+          data-testid="admin-animal-validation-summary"
+          className="flex items-start gap-2 rounded-xl border border-[rgba(252,165,165,0.22)] bg-[rgba(248,113,113,0.12)] px-4 py-3 text-sm font-semibold text-[#fca5a5]"
+        >
+          <ErrorIcon />
+          <p>Revise os campos destacados antes de continuar.</p>
         </div>
       )}
 
@@ -511,9 +614,10 @@ export default function AnimalForm({ mode, animal, action }: Props) {
               maxLength={100}
               defaultValue={animal?.nome ?? ''}
               placeholder="Ex: Bolinha — deixe em branco se ainda não tem nome"
+              {...fieldA11y('nome', fieldErrors.nome)}
               className={inputClass(Boolean(fieldErrors.nome))}
             />
-            <FieldError msg={fieldErrors.nome} />
+            <FieldError name="nome" msg={fieldErrors.nome} />
           </div>
 
           {/* Espécie */}
@@ -527,6 +631,7 @@ export default function AnimalForm({ mode, animal, action }: Props) {
               required
               defaultValue={animal?.especie ?? ''}
               onChange={(e) => setEspecieSelecionada(e.target.value as AnimalEspecie)}
+              {...fieldA11y('especie', fieldErrors.especie)}
               className={inputClass(Boolean(fieldErrors.especie))}
             >
               <option value="">Selecione…</option>
@@ -534,7 +639,7 @@ export default function AnimalForm({ mode, animal, action }: Props) {
               <option value="cao">Cão</option>
               <option value="outro">Outro</option>
             </select>
-            <FieldError msg={fieldErrors.especie} />
+            <FieldError name="especie" msg={fieldErrors.especie} />
           </div>
 
           {/* Sexo */}
@@ -547,6 +652,7 @@ export default function AnimalForm({ mode, animal, action }: Props) {
               name="sexo"
               required
               defaultValue={animal?.sexo ?? ''}
+              {...fieldA11y('sexo', fieldErrors.sexo)}
               className={inputClass(Boolean(fieldErrors.sexo))}
             >
               <option value="">Selecione…</option>
@@ -554,7 +660,7 @@ export default function AnimalForm({ mode, animal, action }: Props) {
               <option value="femea">Fêmea</option>
               <option value="nao_identificado">Não identificado</option>
             </select>
-            <FieldError msg={fieldErrors.sexo} />
+            <FieldError name="sexo" msg={fieldErrors.sexo} />
           </div>
 
           {/* Qual espécie? — só quando "Outro" está selecionado */}
@@ -570,9 +676,10 @@ export default function AnimalForm({ mode, animal, action }: Props) {
                 maxLength={60}
                 defaultValue={animal?.especie_detalhe ?? ''}
                 placeholder="Ex: Coelho, Ave, Porquinho-da-índia…"
-                className={inputClass(Boolean(fieldErrors.especie_detalhe))}
+                {...fieldA11y('especie_detalhe', fieldErrors.especie_detalhe)}
+              className={inputClass(Boolean(fieldErrors.especie_detalhe))}
               />
-              <FieldError msg={fieldErrors.especie_detalhe} />
+              <FieldError name="especie_detalhe" msg={fieldErrors.especie_detalhe} />
             </div>
           )}
 
@@ -658,9 +765,10 @@ export default function AnimalForm({ mode, animal, action }: Props) {
               step={1}
               defaultValue={animal?.idade_anos ?? ''}
               placeholder="Ex: 2"
+              {...fieldA11y('idade_anos', fieldErrors.idade_anos)}
               className={inputClass(Boolean(fieldErrors.idade_anos))}
             />
-            <FieldError msg={fieldErrors.idade_anos} />
+            <FieldError name="idade_anos" msg={fieldErrors.idade_anos} />
           </div>
 
           <div>
@@ -676,9 +784,10 @@ export default function AnimalForm({ mode, animal, action }: Props) {
               step={1}
               defaultValue={animal?.idade_meses ?? ''}
               placeholder="Ex: 6"
+              {...fieldA11y('idade_meses', fieldErrors.idade_meses)}
               className={inputClass(Boolean(fieldErrors.idade_meses))}
             />
-            <FieldError msg={fieldErrors.idade_meses} />
+            <FieldError name="idade_meses" msg={fieldErrors.idade_meses} />
           </div>
 
           <div>
@@ -694,9 +803,10 @@ export default function AnimalForm({ mode, animal, action }: Props) {
               step={0.1}
               defaultValue={animal?.peso_kg ?? ''}
               placeholder="Ex: 4.5"
+              {...fieldA11y('peso_kg', fieldErrors.peso_kg)}
               className={inputClass(Boolean(fieldErrors.peso_kg))}
             />
-            <FieldError msg={fieldErrors.peso_kg} />
+            <FieldError name="peso_kg" msg={fieldErrors.peso_kg} />
           </div>
 
           <div className="sm:col-span-3">
@@ -745,13 +855,14 @@ export default function AnimalForm({ mode, animal, action }: Props) {
               name="status"
               required
               defaultValue={animal?.status ?? 'disponivel'}
+              {...fieldA11y('status', fieldErrors.status)}
               className={inputClass(Boolean(fieldErrors.status))}
             >
               <option value="disponivel">Disponível para adoção</option>
               <option value="em_processo">Em processo de adoção</option>
               <option value="adotado">Adotado</option>
             </select>
-            <FieldError msg={fieldErrors.status} />
+            <FieldError name="status" msg={fieldErrors.status} />
           </div>
 
           <label className="mt-0 flex cursor-pointer items-center gap-2.5 pt-7 select-none sm:mt-0">
@@ -770,12 +881,13 @@ export default function AnimalForm({ mode, animal, action }: Props) {
 
       {/* ── Ações ── */}
       <div className="flex flex-col gap-3 border-t border-white/10 pt-6 sm:flex-row sm:justify-end">
-        <Link
-          href="/admin/animais"
+        <button
+          type="button"
+          onClick={handleCancelClick}
           className="admin-button-muted"
         >
           Cancelar
-        </Link>
+        </button>
         <button
           type="submit"
           disabled={isPending}

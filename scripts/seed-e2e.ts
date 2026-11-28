@@ -145,7 +145,6 @@ async function seed() {
       { id: 'instagram_url', value: '' },
       { id: 'facebook_url', value: '' },
       { id: 'whatsapp_numero', value: '555499886688' },
-      { id: 'hero_imagem_url', value: '' },
     ],
     'id',
   )
